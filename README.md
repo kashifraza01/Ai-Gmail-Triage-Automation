@@ -1,4 +1,4 @@
-# 🤖 AI Gmail Triage, Auto-Reply & Draft Automation (n8n)
+# 🤖 AI Gmail Triage, Auto-Reply & Draft Automation
 
 ![Architecture Diagram](./architecture-diagram.png)
 
