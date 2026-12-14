@@ -24,7 +24,7 @@ An end-to-end, production-ready AI email management system built in **n8n** usin
 
 ```text
 ├── workflow.json                         # Sanitized n8n workflow ready for import
-├── architecture-diagram.png              # System architecture & routing diagram
+├── diagram.png              # System architecture & routing diagram
 ├── data/
 │   ├── test_sample_emails.xlsx           # 42 balanced sample emails (6 per label) for QA testing
 │   └── n8n_text_classifier_labels.xlsx   # Category definitions, signals & boundary rules
