@@ -1,6 +1,6 @@
 # 🤖 AI Gmail Triage, Auto-Reply & Draft Automation
 
-![Architecture Diagram](./architecture-diagram.png)
+![Architecture Diagram](./diagram.png)
 
 An end-to-end, production-ready AI email management system built in **n8n** using **OpenRouter (`deepseek/deepseek-v4-flash`)** and the **Gmail API**. Instead of simple rule-based filtering, this workflow understands email context, categorizes messages into **7 nested Gmail labels**, and triggers smart, category-specific downstream actions.
 
