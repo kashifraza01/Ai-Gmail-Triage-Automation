@@ -1,0 +1,559 @@
+{
+  "name": "AI Gmail Triage, Auto-Reply & Draft Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "q": "-from:your-email@gmail.com -in:drafts"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        300
+      ],
+      "id": "bd928bda-fb25-485e-95c3-7ab0ef14c479",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputText": "=Subject:\n{{ $json.subject || $json.headers?.subject || '(No Subject)' }}\n\nFrom:\n{{ $json.from?.text || $json.headers?.from || '' }}\n\nBody:\n{{ $json.text || $json.snippet || '' }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "Ai/Finance",
+              "description": "Emails related to billing, invoices, payment confirmations, receipts, bank or credit card statements, tax certificates, expense reimbursements, and subscription renewals or expiring payment methods."
+            },
+            {
+              "category": "Ai/Personal",
+              "description": "Casual, non-business messages from friends, family, or social groups, including dinner plans, personal travel itineraries, trip photos, birthday wishes, book clubs, and personal thank-you notes."
+            },
+            {
+              "category": "Ai/Promotions",
+              "description": "Legitimate marketing campaigns, seasonal sales, discount codes, product launches, course or bootcamp promotions, early-access loyalty deals, abandoned cart reminders, and reward-point offers from brands or services."
+            },
+            {
+              "category": "Ai/Spam",
+              "description": "Unsolicited junk mail, phishing attempts, fake prize or inheritance claims, suspicious account-suspension links asking for passwords/PINs, miracle health ads, and unrealistic get-rich-quick schemes."
+            },
+            {
+              "category": "Ai/Support",
+              "description": "Routine customer service inquiries, technical bug reports, password reset issues, missing order items, shipping address updates, API rate-limit questions, and workspace how-to requests."
+            },
+            {
+              "category": "Ai/Urgent",
+              "description": "Time-critical alerts and high-severity incidents requiring immediate same-day action, such as production server/database outages, unauthorized SSH/security breaches, flight cancellations, P1 client escalations, and hard contract or audit deadlines due today."
+            },
+            {
+              "category": "Ai/Work",
+              "description": "Standard internal workplace communication, project roadmaps, client onboarding follow-ups, monthly KPI summaries, partnership draft reviews, HR hybrid-schedule policies, and code pull-request reviews."
+            }
+          ]
+        },
+        "options": {
+          "fallback": "other"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        280,
+        300
+      ],
+      "id": "557aca85-936b-4d3d-8eac-2d577676a9c7",
+      "name": "Text Classifier",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "model": "deepseek/deepseek-v4-flash",
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        160,
+        620
+      ],
+      "id": "10ceff33-f0fd-4c2a-bd2f-d1a865da164e",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "YOUR_OPENROUTER_CREDENTIAL_ID",
+          "name": "OpenRouter Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "labelIds": [
+          "REPLACE_WITH_FINANCE_LABEL_ID"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        680,
+        -120
+      ],
+      "id": "79eee046-cc5f-446c-be74-5284607a1d08",
+      "name": "Label: Ai/Finance",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "labelIds": [
+          "REPLACE_WITH_PERSONAL_LABEL_ID"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        680,
+        40
+      ],
+      "id": "2b21a694-00a1-4959-90cc-68026500984e",
+      "name": "Label: Ai/Personal",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "labelIds": [
+          "REPLACE_WITH_PROMOTIONS_LABEL_ID"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        680,
+        200
+      ],
+      "id": "cee8d8a8-d202-4ec1-9520-db12b9a2fb40",
+      "name": "Label: Ai/Promotions",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "labelIds": [
+          "REPLACE_WITH_SPAM_LABEL_ID"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        680,
+        360
+      ],
+      "id": "96b17619-849d-455a-8d50-9c19faa3fcc7",
+      "name": "Label: Ai/Spam",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "labelIds": [
+          "REPLACE_WITH_SUPPORT_LABEL_ID"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        680,
+        520
+      ],
+      "id": "97dd3794-d7fd-4835-9c4b-1d1181525893",
+      "name": "Label: Ai/Support",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write a polite, helpful customer support acknowledgement reply for the email below.\nRules:\n- Acknowledge their specific issue briefly in 1 sentence so they know it was read.\n- Let them know our support team is reviewing their request and will respond with a solution within 24 hours.\n- Keep it concise (3-4 short lines), warm, and professional.\n- Do NOT include a subject line or placeholders like [Your Name]—sign off simply as \"Support Team\".\n\nCustomer Email Subject: {{ $('Gmail Trigger').item.json.subject || $('Gmail Trigger').item.json.headers?.subject || '' }}\nCustomer Email Body:\n{{ $('Gmail Trigger').item.json.text || $('Gmail Trigger').item.json.snippet || '' }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        940,
+        520
+      ],
+      "id": "ac968215-9857-4d0f-bb86-62e91fb82344",
+      "name": "Support Auto-Reply LLM",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "message": "={{ $json.text }}",
+        "options": {
+          "replyToSenderOnly": true
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1240,
+        520
+      ],
+      "id": "1c504924-618f-4c88-9c3c-5a1034fb5fef",
+      "name": "Send Support Auto-Reply",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "labelIds": [
+          "REPLACE_WITH_URGENT_LABEL_ID"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        680,
+        700
+      ],
+      "id": "a01fc1e5-2130-40bf-b14c-0b0d619f05ea",
+      "name": "Label: Ai/Urgent",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Summarize this urgent email in 2 short bullet points highlighting what happened and what immediate action is needed. Keep it clear and concise:\n\nSubject: {{ $('Gmail Trigger').item.json.subject || $('Gmail Trigger').item.json.headers?.subject || '' }}\nBody:\n{{ $('Gmail Trigger').item.json.text || $('Gmail Trigger').item.json.snippet || '' }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        940,
+        700
+      ],
+      "id": "a634af17-418e-4824-911f-daa38a904820",
+      "name": "Urgent Summary LLM",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "sendTo": "your-email@gmail.com",
+        "subject": "=🚨 URGENT EMAIL: {{ $('Gmail Trigger').item.json.subject || $('Gmail Trigger').item.json.headers?.subject || 'Action Required' }}",
+        "message": "=From: {{ $('Gmail Trigger').item.json.from?.text || $('Gmail Trigger').item.json.headers?.from || 'Unknown Sender' }}\n\nSummary:\n{{ $json.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1240,
+        700
+      ],
+      "id": "4ee5f123-0cb5-463b-b99c-733528e48756",
+      "name": "Send Urgent Alert",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "labelIds": [
+          "REPLACE_WITH_WORK_LABEL_ID"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        680,
+        880
+      ],
+      "id": "7075f75f-7622-4649-9971-ec38d352e4dd",
+      "name": "Label: Ai/Work",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write a polite, concise, and professional email reply to the work email below. Return ONLY the email body text (no subject line and no placeholders):\n\nSubject: {{ $('Gmail Trigger').item.json.subject || $('Gmail Trigger').item.json.headers?.subject || '' }}\nBody:\n{{ $('Gmail Trigger').item.json.text || $('Gmail Trigger').item.json.snippet || '' }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        940,
+        880
+      ],
+      "id": "fba88526-d084-4b46-8236-16e81aba204e",
+      "name": "Work Draft Reply LLM",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "=Re: {{ $('Gmail Trigger').item.json.subject || $('Gmail Trigger').item.json.headers?.subject || '' }}",
+        "message": "={{ $json.text }}",
+        "options": {
+          "threadId": "={{ $('Gmail Trigger').item.json.threadId }}",
+          "sendTo": "={{ $('Gmail Trigger').item.json.from?.value?.[0]?.address || $('Gmail Trigger').item.json.headers?.from || '' }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1240,
+        880
+      ],
+      "id": "805129cf-a5e4-45b6-8947-723175375907",
+      "name": "Create Work Draft",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail Account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Support Auto-Reply LLM",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Urgent Summary LLM",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Work Draft Reply LLM",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier": {
+      "main": [
+        [
+          {
+            "node": "Label: Ai/Finance",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Label: Ai/Personal",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Label: Ai/Promotions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Label: Ai/Spam",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Label: Ai/Support",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Label: Ai/Urgent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Label: Ai/Work",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Label: Ai/Support": {
+      "main": [
+        [
+          {
+            "node": "Support Auto-Reply LLM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Support Auto-Reply LLM": {
+      "main": [
+        [
+          {
+            "node": "Send Support Auto-Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Label: Ai/Urgent": {
+      "main": [
+        [
+          {
+            "node": "Urgent Summary LLM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Urgent Summary LLM": {
+      "main": [
+        [
+          {
+            "node": "Send Urgent Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Label: Ai/Work": {
+      "main": [
+        [
+          {
+            "node": "Work Draft Reply LLM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Work Draft Reply LLM": {
+      "main": [
+        [
+          {
+            "node": "Create Work Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  }
+}
